@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+ 
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+ 
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+ 
+    .title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    .title span {
+      font-size: 24px;
+    }
+ 
+    .field {
+      margin-bottom: 1.25rem;
+    }
+ 
+    label {
+      display: block;
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+ 
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    .prefix {
+      font-size: 16px;
+      color: #888;
+    }
+ 
+    input[type="number"] {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #dde1e7;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+ 
+    input[type="number"]:focus {
+      border-color: #4f7ef8;
+      box-shadow: 0 0 0 3px rgba(79,126,248,0.15);
+      background: #fff;
+    }
+ 
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+ 
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+ 
+    .tip-btn {
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid #dde1e7;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #444;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+ 
+    .tip-btn:hover {
+      background: #e8f0fe;
+      border-color: #4f7ef8;
+      color: #4f7ef8;
+    }
+ 
+    .tip-btn.active {
+      background: #4f7ef8;
+      color: #fff;
+      border-color: #4f7ef8;
+    }
+ 
+    .divider {
+      height: 1px;
+      background: #eee;
+      margin: 1.5rem 0;
+    }
+ 
+    .results {
+      background: #f0f6ff;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+ 
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+      color: #555;
+    }
+ 
+    .result-row span:last-child {
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+ 
+    .result-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 1px solid #c8dafc;
+    }
+ 
+    .result-total span:first-child {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+ 
+    .result-total span:last-child {
+      font-size: 26px;
+      font-weight: 700;
+      color: #4f7ef8;
+    }
+ 
+    .per-person {
+      font-size: 12px;
+      color: #4f7ef8;
+      text-align: right;
+      margin-top: 6px;
+      font-weight: 500;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+ 
+  <div class="card">
+    <h1 class="title"><span>🧾</span> Tip Calculator</h1>
+ 
+    <!-- Bill Amount -->
+    <div class="field">
+      <label for="bill">Bill Amount</label>
+      <div class="input-row">
+        <span class="prefix">₹</span>
+        <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+ 
+    <!-- Tip Percentage -->
+    <div class="field">
+      <label>Tip Percentage</label>
+      <div class="tip-grid">
+        <div class="tip-btn" data-val="10">10%</div>
+        <div class="tip-btn active" data-val="15">15%</div>
+        <div class="tip-btn" data-val="20">20%</div>
+        <div class="tip-btn" data-val="25">25%</div>
+      </div>
+      <div class="input-row">
+        <input type="number" id="custom-tip" placeholder="Custom %" min="0" max="100" step="1" />
+        <span class="prefix">%</span>
+      </div>
+    </div>
+ 
+    <!-- Split -->
+    <div class="field">
+      <label for="people">Split Between</label>
+      <div class="input-row">
+        <input type="number" id="people" value="1" min="1" max="50" step="1" />
+        <span class="prefix">people</span>
+      </div>
+    </div>
+ 
+    <div class="divider"></div>
+ 
+    <!-- Results -->
+    <div class="results">
+      <div class="result-row">
+        <span>Subtotal</span>
+        <span id="r-subtotal">₹0.00</span>
+      </div>
+      <div class="result-row">
+        <span id="r-tip-label">Tip (15%)</span>
+        <span id="r-tip">₹0.00</span>
+      </div>
+      <div class="result-total">
+        <span>Total</span>
+        <span id="r-total">₹0.00</span>
+      </div>
+      <div class="per-person" id="r-per-person"></div>
+    </div>
+  </div>
+ 
+  <script>
+    // Starting tip percentage
+    let tipPercent = 15;
+ 
+    // Get references to all input elements
+    const billEl = document.getElementById('bill');
+    const customEl = document.getElementById('custom-tip');
+    const peopleEl = document.getElementById('people');
+    const tipBtns = document.querySelectorAll('.tip-btn');
+ 
+    // Format a number as currency
+    function fmt(n) {
+      return '₹' + n.toFixed(2);
+    }
+ 
+    // Main calculation function
+    function calc() {
+      const bill = parseFloat(billEl.value) || 0;
+      const people = Math.max(1, parseInt(peopleEl.value) || 1);
+      const tip = bill * tipPercent / 100;
+      const total = bill + tip;
+ 
+      // Update result display
+      document.getElementById('r-subtotal').textContent = fmt(bill);
+      document.getElementById('r-tip').textContent = fmt(tip);
+      document.getElementById('r-total').textContent = fmt(total);
+      document.getElementById('r-tip-label').textContent = `Tip (${tipPercent}%)`;
+ 
+      // Show per-person amount only when splitting
+      const ppEl = document.getElementById('r-per-person');
+      if (people > 1) {
+        ppEl.style.display = 'block';
+        ppEl.textContent = fmt(total / people) + ' per person';
+      } else {
+        ppEl.style.display = 'none';
+      }
+    }
+ 
+    // Handle preset tip button clicks
+    tipBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tipBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        customEl.value = '';
+        tipPercent = parseInt(btn.dataset.val);
+        calc();
+      });
+    });
+ 
+    // Handle custom tip input
+    customEl.addEventListener('input', () => {
+      const v = parseFloat(customEl.value);
+      if (!isNaN(v) && v >= 0) {
+        tipBtns.forEach(b => b.classList.remove('active'));
+        tipPercent = v;
+        calc();
+      }
+    });
+ 
+    // Recalculate when bill or people changes
+    billEl.addEventListener('input', calc);
+    peopleEl.addEventListener('input', calc);
+  </script>
+ 
+</body>
+</html>
